@@ -1,0 +1,214 @@
+Explication des priorites 1 et 2
+================================
+
+Question 1
+----------
+Si les entites ne doivent pas dependre des couches externes, pourquoi dire que la duree du refresh token doit venir de l'exterieur ?
+
+Reponse courte
+--------------
+Une entite peut recevoir une valeur depuis l'exterieur, mais elle ne doit pas savoir d'ou cette valeur vient.
+
+Ce qu'il faut eviter
+--------------------
+Dans le domaine, ceci cree une dependance technique:
+
+- importer os
+- importer dotenv
+- appeler load_dotenv()
+- lire os.getenv("REFRESH_TOKEN_DURATION_DAY")
+- connaitre le nom exact d'une variable .env
+
+Pourquoi ?
+Parce que .env, dotenv et les variables d'environnement sont des details d'execution. Ce sont des details de configuration, pas des regles metier.
+
+Ce qui est acceptable
+---------------------
+Le domaine peut recevoir une valeur simple:
+
+- duration_day = 7
+- duration_day = 30
+
+L'entite ne depend pas de la couche externe dans ce cas. Elle depend seulement d'une donnee primitive ou d'un value object.
+
+La couche externe lit la configuration, puis transmet la valeur au domaine.
+
+Exemple conceptuel:
+
+1. Une couche externe lit REFRESH_TOKEN_DURATION_DAY dans .env.
+2. Elle convertit cette valeur en int.
+3. Elle cree le RefreshToken avec duration_day=30.
+4. Le domaine valide que duration_day est superieur a 0.
+
+Dans ce scenario, le domaine ne connait toujours pas la couche externe. C'est la couche externe qui depend du domaine, pas l'inverse.
+
+Regle simple
+------------
+Le domaine peut recevoir des donnees.
+Le domaine ne doit pas aller chercher lui-meme les donnees dans un fichier, une base, une variable d'environnement, une API ou un framework.
+
+Question 2
+----------
+Que veut dire: "Verifier si UserBase, ProviderBase et EnterpriseAttributes sont des concepts metier ou seulement du partage de champs" ?
+
+Definition
+----------
+Un concept metier est une idee importante dans ton domaine fonctionnel.
+Il existe dans le langage du projet, pas seulement dans le code.
+
+Exemples dans ton cas:
+
+- Provider: quelqu'un qui fournit des produits.
+- IndividualProvider: un provider personne physique.
+- EnterpriseProvider: un provider entreprise.
+- Collector: une entreprise qui collecte.
+- Enterprise: une organisation avec NIF, STAT, siege, representant, etc.
+- User: une entite qui peut se connecter avec email, telephone et mot de passe.
+
+Un partage de champs est different.
+C'est seulement une maniere technique d'eviter de repeter des attributs.
+
+Exemple:
+
+- id
+- email
+- phone
+- hashed_password
+
+Ces champs sont utiles, mais leur regroupement dans UserBase doit avoir un sens metier clair.
+
+Pourquoi c'est important ?
+--------------------------
+Si une classe existe seulement pour eviter la duplication, elle peut compliquer le modele.
+
+Par exemple:
+
+- ProviderBase herite de UserBase.
+- IndividualProvider herite de ProviderBase.
+- EnterpriseProvider herite de ProviderBase et EnterpriseAttributes.
+- Collector herite de EnterpriseAttributes et UserBase.
+
+Ce modele dit implicitement:
+
+- Un provider est toujours un user.
+- Un individual provider est un user.
+- Un enterprise provider est a la fois un provider et une enterprise.
+- Un collector est a la fois une enterprise et un user.
+
+Si ces phrases sont vraies dans ton metier, l'heritage peut se defendre.
+Si ces phrases sont seulement utiles pour partager des champs, il faut envisager une autre forme.
+
+Ton explication metier
+----------------------
+Tu as precise:
+
+- Le provider peut etre individual ou entreprise.
+- Le collector est une entreprise.
+
+Donc on peut lire ton domaine comme ceci:
+
+- Provider est un role.
+- IndividualProvider est un provider porte par une personne physique.
+- EnterpriseProvider est un provider porte par une entreprise.
+- Collector est une entreprise avec un role de collecte.
+
+Le point a clarifier est:
+
+Est-ce que Provider est une vraie entite commune avec des regles communes ?
+Ou est-ce seulement une categorie qui regroupe IndividualProvider et EnterpriseProvider ?
+
+Si Provider a des regles communes, alors ProviderBase peut avoir du sens.
+Exemples de regles communes:
+
+- un provider a un score
+- un provider vend certaines categories de produits
+- un provider a un email et un telephone
+- un provider doit etre valide avant d'etre visible
+
+Si Provider n'a pas de regle commune et sert seulement a factoriser des champs, il peut etre remplace plus tard par de la composition ou par un value object partage.
+
+Pourquoi je n'ai pas mis base/ dans la suggestion d'architecture ?
+-----------------------------------------------------------------
+Je ne l'ai pas mis parce que je voulais montrer la structure metier visible depuis l'exterieur du domaine.
+
+Dans une architecture orientee metier, les fichiers les plus importants sont souvent:
+
+- collector.py
+- individual_provider.py
+- enterprise_provider.py
+- refresh_token.py
+- email.py
+- phone_number.py
+
+Le dossier base/ est plutot un detail d'implementation interne.
+Il peut exister, mais il ne devrait pas devenir le coeur du modele.
+
+Structure possible avec base/
+-----------------------------
+Si tu veux garder les classes de base, une structure acceptable serait:
+
+src/domain/
+  entities/
+    attributes/
+      enterprise_attributes.py
+    base/
+      user_base.py
+      provider_base.py
+      refresh_token_base.py
+    collector.py
+    enterprise_provider.py
+    individual_provider.py
+    refresh_token.py
+  value_objects/
+    email.py
+    phone_number.py
+  enums/
+    product_category.py
+  exceptions/
+    refresh_token_exceptions.py
+
+Cette structure est correcte si base/ reste interne et sert a factoriser proprement.
+Dans le modele actuel, EnterpriseAttributes est plus precis que EnterpriseBase, car il indique que la classe regroupe des attributs administratifs d'entreprise sans logique metier propre.
+
+Structure possible sans base/
+-----------------------------
+Une autre option, plus explicite mais avec plus de duplication, serait:
+
+src/domain/
+  entities/
+    collector.py
+    enterprise_provider.py
+    individual_provider.py
+    refresh_token.py
+  value_objects/
+    email.py
+    phone_number.py
+    enterprise_identity.py
+    user_credentials.py
+  enums/
+    product_category.py
+  exceptions/
+    refresh_token_exceptions.py
+
+Dans cette option, au lieu d'heriter de EnterpriseAttributes ou UserBase, les entites peuvent contenir des value objects.
+
+Exemple conceptuel:
+
+- Collector contient EnterpriseIdentity.
+- EnterpriseProvider contient EnterpriseIdentity.
+- IndividualProvider contient PersonalIdentity.
+- Les entites qui se connectent contiennent UserCredentials.
+
+Ce n'est pas forcement a faire maintenant. C'est seulement une direction possible si l'heritage devient difficile.
+
+Conclusion
+----------
+Pour ton cas actuel, garder base/ est acceptable.
+
+La vraie question n'est pas "base ou pas base".
+La vraie question est:
+
+Les classes de base representent-elles des concepts metier stables, ou seulement une factorisation technique ?
+
+Si elles representent des concepts metier stables, tu peux les garder.
+Si elles ne servent qu'a partager des champs, il faudra surveiller l'heritage multiple et peut-etre evoluer vers de la composition plus tard.

@@ -1,0 +1,144 @@
+Instructions projet pour Codex
+==============================
+
+Role attendu
+------------
+Tu agis comme un developpeur senior Python avec une bonne maitrise de Clean Architecture, SOLID, DDD tactique simple, typage Python et tests.
+
+Principe prioritaire
+--------------------
+Ne jamais changer la logique metier sans confirmation explicite.
+
+Avant toute amelioration qui peut modifier un comportement, poser une question.
+Exemples de changements qui demandent validation:
+
+- changer les champs publics d'une entite
+- changer le type d'un champ public
+- changer les valeurs d'une enum
+- changer une regle de validation
+- changer la source d'une configuration metier
+- remplacer un heritage par de la composition
+- ajouter une nouvelle couche applicative, infrastructure ou interface
+
+Perimetre actuel
+----------------
+Le projet doit rester pour l'instant dans la couche domaine.
+Ne pas ajouter les couches application, infrastructure ou interfaces sans demande explicite.
+
+Structure domaine cible
+-----------------------
+src/domain/
+  entities/
+    attributes/
+      enterprise_attributes.py
+    base/
+      user_base.py
+      provider_base.py
+      refresh_token_base.py
+    collector.py
+    enterprise_provider.py
+    individual_provider.py
+    refresh_token.py
+  value_objects/
+    email.py
+    phone_number.py
+  enums/
+    product_category.py
+  exceptions/
+    refresh_token_exceptions.py
+
+Regles de nommage
+-----------------
+1. Les fichiers et dossiers Python utilisent snake_case.
+2. Les classes utilisent PascalCase.
+3. Les constantes utilisent UPPER_SNAKE_CASE.
+4. Les noms publics doivent rester stables sauf validation du proprietaire metier.
+5. Preferer des noms explicites plutot que des abbreviations, sauf si l'abbreviation est un terme metier officiel.
+
+Clean Architecture
+------------------
+1. Le domaine ne doit pas dependre de FastAPI, base de donnees, ORM, fichier, framework ou details de runtime.
+2. Le domaine peut recevoir des valeurs simples depuis l'exterieur, mais ne doit pas aller les chercher lui-meme.
+3. Une entite peut valider une donnee metier, mais ne doit pas lire une variable d'environnement, un fichier ou une API.
+4. Si une dependance technique existe deja dans le domaine, ne pas la retirer sans validation si cela change l'API ou le comportement.
+5. Documenter les dependances techniques restantes comme dette de conception.
+
+SOLID applique au domaine
+-------------------------
+1. Single Responsibility:
+   Une entite doit representer un concept metier clair.
+   Un value object doit valider et representer une valeur.
+
+2. Open/Closed:
+   Ajouter de nouveaux comportements sans casser les entites existantes quand c'est possible.
+
+3. Liskov Substitution:
+   Les sous-classes comme IndividualProvider, EnterpriseProvider ou Collector doivent rester substituables selon le sens metier.
+   Si l'heritage devient artificiel, demander avant de proposer une composition.
+
+4. Interface Segregation:
+   Ne pas creer de grosses abstractions inutiles.
+   Les classes Base doivent rester justifiees par un concept commun ou une factorisation tres simple.
+
+5. Dependency Inversion:
+   La couche domaine ne depend pas des details techniques.
+   Les details techniques dependront du domaine plus tard, pas l'inverse.
+
+Modelisation actuelle a respecter
+---------------------------------
+1. Un Provider peut etre IndividualProvider ou EnterpriseProvider.
+2. Un Collector est une entreprise.
+3. UserBase represente la base des acteurs qui peuvent s'authentifier.
+4. ProviderBase represente le role fournisseur commun aux providers.
+5. Collector represente un role collecteur porte par une entreprise.
+6. EnterpriseProvider et IndividualProvider representent des categories de provider.
+7. EnterpriseAttributes est un regroupement d'attributs administratifs d'entreprise, sans logique metier propre.
+8. EnterpriseBase reste seulement un alias de compatibilite pour EnterpriseAttributes.
+9. RefreshTokenBase lit actuellement REFRESH_TOKEN_DURATION_DAY depuis l'environnement. C'est une dette Clean Architecture connue, mais ne pas changer cette logique sans validation.
+
+Ameliorations autorisees sans question
+--------------------------------------
+Ces ameliorations sont considerees comme sures si elles ne changent pas l'API publique:
+
+- organiser les imports
+- retirer les imports inutilises
+- corriger les espaces et le style PEP 8
+- extraire une constante interne sans changer sa valeur
+- extraire une fonction privee sans changer le resultat
+- ajouter une annotation de retour
+- ajouter ou maintenir __all__
+- ajouter des docstrings qui clarifient le vocabulaire metier existant
+- ajouter des tests qui documentent le comportement existant
+- creer ou mettre a jour une documentation technique
+
+Ameliorations qui demandent question avant action
+-------------------------------------------------
+Toujours demander avant de:
+
+- remplacer BaseException par Exception si du code externe capture explicitement BaseException
+- remplacer list par tuple ou Sequence dans une entite
+- ajouter frozen=True, slots=True ou kw_only=True sur une dataclass publique
+- remplacer str par UUID ou datetime
+- retirer dotenv ou os.getenv du domaine
+- changer re.match en re.fullmatch si le pattern n'est pas deja ancre
+- renommer un attribut public
+- modifier l'heritage multiple
+- ajouter des factories, services de domaine ou repositories
+
+Tests et verification
+---------------------
+Quand le code domaine est modifie:
+
+1. Lancer au minimum python -m compileall -q src/domain.
+2. Si des tests existent, lancer les tests unitaires disponibles.
+3. Ne pas laisser de dossiers __pycache__ generes si le projet ne les suit pas.
+
+Maniere de collaborer
+---------------------
+1. Expliquer brievement ce qui sera modifie avant d'editer.
+2. Si le sens metier est incertain, poser une question avant de coder.
+3. Distinguer clairement:
+   - refactor sans changement de comportement
+   - amelioration de design qui change potentiellement le comportement
+   - dette technique a traiter plus tard
+4. Ne jamais ajouter d'autres couches tant que l'utilisateur demande de rester dans domain.
