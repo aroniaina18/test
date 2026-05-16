@@ -1,5 +1,5 @@
 from .enterprise_attributes import EnterpriseAttributes, EnterpriseBase
-from .publication_attributes import PublicationAttributes
+from .publication_attibutes import PublicationAttributes
 
 __all__ = [
     "EnterpriseAttributes",
