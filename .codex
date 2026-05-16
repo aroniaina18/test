@@ -22,8 +22,7 @@ Exemples de changements qui demandent validation:
 
 Perimetre actuel
 ----------------
-Le projet doit rester pour l'instant dans la couche domaine.
-Ne pas ajouter les couches application, infrastructure ou interfaces sans demande explicite.
+
 
 Structure domaine cible
 -----------------------

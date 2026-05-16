@@ -13,6 +13,7 @@ class UserBase(ABC):
     id: UUID
     email: Email
     phone: list[MalagasyPhoneNumber]
-    score: float
+    password : str
+    score: float | None
     product_category: list[ProductCategory]
 
