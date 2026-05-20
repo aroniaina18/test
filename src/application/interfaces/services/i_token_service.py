@@ -1,11 +1,12 @@
 from abc import ABC, abstractmethod
 
+from ...dtos import TokenResponseDTO
 
-class ITokenRepository(ABC):
-    @abstractmethod
-    def generate_token(self, user_id: int) -> str:
-        pass
+
+class ITokenService(ABC):
+    """Interface for handling token generation and token management services."""
 
     @abstractmethod
-    def validate_token(self, token: str) -> int:
+    def generate_token(self, user_id: int) -> TokenResponseDTO:
+        """Generate a token response for a specific user."""
         pass

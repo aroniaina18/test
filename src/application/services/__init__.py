@@ -1,4 +1,4 @@
-from .passsword_hasher import IPasswordHasher
+from .password_hasher import IPasswordHasher
 
 
 __all__=[

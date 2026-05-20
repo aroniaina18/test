@@ -5,6 +5,9 @@ from .individual_provider import IndividualProvider
 from .invitation import Invitation
 from .message import Message
 from .discussion import Discussion
+from .collector_publication import CollectorPublication
+from .provider_publication import ProviderPublication
+fro
 
 
 __all__ = [
@@ -15,4 +18,6 @@ __all__ = [
     "Message",
     "Discussion",
     "Evaluation",
+    "CollectorPublication",
+    "ProviderPublication"  
 ]

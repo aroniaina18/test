@@ -5,7 +5,7 @@ from .collector import Collector
 from ..exceptions import AccessDeniedException
 
 @dataclass
-class Collector(PublicationAttributes):
+class CollectorPublication(PublicationAttributes):
 
     def __post_init__(self):
             if not self.is_collector(self.sender):

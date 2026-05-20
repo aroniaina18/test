@@ -1,16 +1,22 @@
 from abc import ABC, abstractmethod
-from pydantic import EmailStr
 from uuid import UUID
-from typing import Union
 
+from ....domain.value_objects import Email
+from ....domain.entities import UserBase    
 
 class IUserRepository(ABC):
 
     @abstractmethod
-    def read_user_by_email(self, email: EmailStr) -> Union[UUID, None]:
+    def get_by_id(self, user_id: UUID) -> UserBase | None:
         pass
 
     @abstractmethod
-    def save_user(self, email: EmailStr) -> None:
+    def read_user_by_email(self, email:Email ) -> UserBase | None:
         pass
+
+    @abstractmethod
+    def save_user_by_email(self, email: Email) -> UserBase:
+        pass
+
+
 
