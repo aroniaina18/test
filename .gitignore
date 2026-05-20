@@ -83,6 +83,7 @@ logs/
 # IDEs and editors
 .idea/
 .vscode/
+.codex
 *.swp
 *.swo
 *~
@@ -110,3 +111,5 @@ tmp/
 temp/
 .tmp/
 .temp/
+
+.agents

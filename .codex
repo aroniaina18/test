@@ -20,31 +20,7 @@ Exemples de changements qui demandent validation:
 - remplacer un heritage par de la composition
 - ajouter une nouvelle couche applicative, infrastructure ou interface
 
-Perimetre actuel
-----------------
 
-
-Structure domaine cible
------------------------
-src/domain/
-  entities/
-    attributes/
-      enterprise_attributes.py
-    base/
-      user_base.py
-      provider_base.py
-      refresh_token_base.py
-    collector.py
-    enterprise_provider.py
-    individual_provider.py
-    refresh_token.py
-  value_objects/
-    email.py
-    phone_number.py
-  enums/
-    product_category.py
-  exceptions/
-    refresh_token_exceptions.py
 
 Regles de nommage
 -----------------
