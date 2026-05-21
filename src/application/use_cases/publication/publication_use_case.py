@@ -2,10 +2,9 @@ import uuid
 from typing import List
 
 
-from ....domain.entities.provider_publication import ProviderPublication
-from ....domain.entities.collector_publication import CollectorPublication
-from ....domain.entities.base.provider_base import ProviderBase
-from ....domain.entities.collector import Collector as CollectorUser
+from ....domain.entities import ProviderPublication, CollectorPublication
+from ....domain.entities.base import ProviderBase
+from ....domain.entities import Collector as CollectorUser
 from ...dtos import PublicationCreateInput, PublicationOutput
 from ...interfaces.i_publication_uow import IPublicationUnitOfWork
 from ...mappers import PostMapper
