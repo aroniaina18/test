@@ -1,4 +1,6 @@
-from ...dtos import UserLoginDTO
+from uuid import uuid4
+
+from ...dtos import UserLoginDTO, TokenOutput
 from ...exceptions import UserNotFoundException, InvalidPasswordException
 from ...interfaces import IUserUOW,ITokenService
 from ...services import IPasswordHasher
@@ -15,7 +17,7 @@ class UserLogin:
         self.passwordHasher = passwordHasher
         self.tokenService = tokenService
 
-    def execute(self, data: UserLoginDTO) -> str:
+    def execute(self, data: UserLoginDTO) -> TokenOutput:
 
         user = self.user_uow.user_repository.read_user_by_email(data.email)
 
@@ -28,9 +30,15 @@ class UserLogin:
         token = self.tokenService.generate_token(user)
 
         with self.user_uow as uow:
-            uow.token_repository.save(id_user=user.id, token=token)
+            id = uuid4()
+            uow.token_repository.save(id_user=user.id,family_id=uuid4(),id=id)
             uow.commit()
 
-        return token
+            token_response = TokenOutput(
+                refresh_token= id,
+                access_token= token
+            )
+
+        return token_response
             
             

@@ -1,6 +1,12 @@
-from pydantic import BaseModel,EmailStr
+from dataclasses import dataclass
+from uuid import UUID
 
-
-class UserLoginDTO(BaseModel):
-    email: EmailStr
+@dataclass(frozen=True)
+class UserLoginDTO:
+    email: str
     password: str
+
+
+class TokenOutput:
+    refresh_token: UUID
+    access_token: str

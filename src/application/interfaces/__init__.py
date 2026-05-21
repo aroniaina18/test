@@ -5,6 +5,7 @@ from .i_invitation_uow import IInvitationUnitOfWork
 from .i_publication_uow import IPublicationUnitOfWork
 from .i_evaluation_uow import IEvaluationUnitOfWork
 from .i_discussion_uow import IDiscussionUnitOfWork
+from .i_token_uow import ITokenUnityOfWork
 
 
 __all__ = [
@@ -20,6 +21,7 @@ __all__ = [
     "IPublicationUnitOfWork",
     "IEvaluationUnitOfWork",
     "IConnectionTracker",
-    "IDiscussionUnitOfWork"
+    "IDiscussionUnitOfWork",
+    "ITokenUnityOfWork"
 
 ]

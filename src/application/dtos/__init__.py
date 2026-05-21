@@ -1,7 +1,8 @@
-from .sign_in import UserLoginDTO, TokenResponseDTO
+from .sign_in import UserLoginDTO, TokenOutput
 from .publication import PublicationCreateInput, PublicationOutput
 from .invitation import InvitationCreateInput, InvitationOutput
 from .discussion import DiscussionSummaryOutput, MessageCreateInput, MessageOutput
+from .token import RefreshTokenOutput,TokenRefreshRequestInput
 from .sign_up import (
     CollectorSignInDTO,
     EntrepriseProviderSignInDTO,
@@ -15,13 +16,15 @@ __all__ = [
     "EntrepriseProviderSignInDTO",
     "UserLoginDTO",
     "EmailValidationDTO",
-    "TokenResponseDTO",
+    "TokenOutput",
     "PublicationCreateInput",
     "PublicationOutput",
     "InvitationCreateInput",
     "InvitationOutput",
     "DiscussionSummaryOutput",
     "MessageOutput",
-    "MessageCreateInput"
+    "MessageCreateInput",
+    "RefreshTokenOutput",
+    "TokenRefreshRequestInput"
     
 ]

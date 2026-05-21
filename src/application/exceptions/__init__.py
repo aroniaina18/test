@@ -1,6 +1,7 @@
 from .sign_in_exception import EmailAlreadyusedException, SignInException
 from .authentification_exception import UserNotFoundException, InvalidPasswordException
 from .evaluation_exception import EvaluationApplicationException,EvaluationNotFoundException,UnauthorizedEvaluationActionException
+from .token_exception import ExpiredTokenException,InvalidTokenException,RevokedTokenException
 from .publication_exception import (
     PublicationApplicationException,
     PublicationNotFoundException, 
@@ -37,5 +38,9 @@ __all__ = [
     "UnauthorizedInvitationActionException",
     "EvaluationNotFoundException",
     "EvaluationApplicationException",
-    "UnauthorizedEvaluationActionException"
+    "UnauthorizedEvaluationActionException",
+    "ExpiredTokenException",
+    "InvalidTokenException",
+    "RevokedTokenException"
+
 ]
