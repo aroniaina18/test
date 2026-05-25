@@ -15,14 +15,14 @@ class SendMailValidation:
         self.user_uow = user_uow
         self.validation_code_service = validation_code_service
 
-def execute(self, email: str) -> None:
+    def execute(self, email: str) -> None:
 
-    validation_code = self.validation_code_service.generate_validation_code(email)
-    
-    with self.user_uow as uow:
-        uow.validation_code_repository.set_revoked_last(email)
-        uow.validation_code_repository.save(email=email, code=validation_code)
-        uow.commit()
+        validation_code = self.validation_code_service.generate_validation_code(email)
+        
+        with self.user_uow as uow:
+            uow.validation_code_repository.set_revoked_last(email)
+            uow.validation_code_repository.save(email=email, code=validation_code)
+            uow.commit()
 
-    self.email_service.send_validation_code(email=email, code=validation_code)
+        self.email_service.send_validation_code(email=email, code=validation_code)
         

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ...database.sqlalchemy_config import Base
 from .user_model import UserORM
-from src.domain.enums.invitation_status import InvitationStatus 
+from ....domain.enums.invitation_status import InvitationStatus 
 
 class InvitationORM(Base):
     """
